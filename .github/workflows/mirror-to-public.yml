@@ -70,10 +70,10 @@ jobs:
         echo "Initializing public repository..."
         if [ "${{ github.event.inputs.force_push }}" = "true" ]; then
           echo "Force pushing to initialize public repository..."
-          git push public $CURRENT_BRANCH:main --force --set-upstream
+          git push public $CURRENT_BRANCH:master --force --set-upstream
         else
           echo "Pushing to initialize public repository..."
-          git push public $CURRENT_BRANCH:main --set-upstream
+          git push public $CURRENT_BRANCH:master --set-upstream
         fi
         
         echo "✅ Successfully mirrored to public repository!"
