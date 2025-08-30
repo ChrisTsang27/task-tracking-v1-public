@@ -42,7 +42,13 @@ jobs:
         echo "Checking secrets availability..."
         echo "PUBLIC_REPO_OWNER: ${{ secrets.PUBLIC_REPO_OWNER }}"
         echo "PUBLIC_REPO_NAME: ${{ secrets.PUBLIC_REPO_NAME }}"
-        echo "Token length: ${#PUBLIC_REPO_TOKEN}"
+        if [ -z "$PUBLIC_REPO_TOKEN" ]; then
+          echo "❌ PUBLIC_REPO_TOKEN is not set or empty"
+          echo "Please check your repository secrets configuration"
+          exit 1
+        else
+          echo "✅ PUBLIC_REPO_TOKEN is set (length: ${#PUBLIC_REPO_TOKEN})"
+        fi
         echo "Current branch: $(git branch --show-current)"
         echo "Repository URL will be: https://github.com/${{ secrets.PUBLIC_REPO_OWNER }}/${{ secrets.PUBLIC_REPO_NAME }}.git"
       env:
