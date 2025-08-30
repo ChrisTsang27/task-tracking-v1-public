@@ -45,10 +45,12 @@ jobs:
       run: |
         if [ "${{ github.event.inputs.force_push }}" = "true" ]; then
           echo "Force pushing to public repository..."
-          git push public --mirror --force
+          git push public --all --force
+          git push public --tags --force
         else
           echo "Pushing to public repository..."
-          git push public --mirror
+          git push public --all
+          git push public --tags
         fi
     
     - name: Verify mirror success
