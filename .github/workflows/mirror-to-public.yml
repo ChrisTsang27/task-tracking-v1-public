@@ -1,0 +1,57 @@
+name: Mirror to Public Repository
+
+# This workflow mirrors the private repository to a public repository
+# Trigger it manually when you're ready to sync your work
+on:
+  workflow_dispatch:
+    inputs:
+      force_push:
+        description: 'Force push to public repository (overwrites history)'
+        required: false
+        default: 'false'
+        type: choice
+        options:
+          - 'false'
+          - 'true'
+
+  # Optionally, auto-mirror on pushes to main/master branch
+  # Uncomment the lines below if you want automatic mirroring
+  # push:
+  #   branches:
+  #     - master
+  #     - main
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Checkout private repository
+      uses: actions/checkout@v4
+      with:
+        fetch-depth: 0  # Fetch full history for complete mirror
+        token: ${{ secrets.GITHUB_TOKEN }}
+    
+    - name: Setup Git configuration
+      run: |
+        git config --global user.name "GitHub Actions"
+        git config --global user.email "actions@github.com"
+    
+    - name: Add public repository as remote
+      run: |
+        git remote add public https://${{ secrets.PUBLIC_REPO_TOKEN }}@github.com/${{ secrets.PUBLIC_REPO_OWNER }}/${{ secrets.PUBLIC_REPO_NAME }}.git
+    
+    - name: Mirror to public repository
+      run: |
+        if [ "${{ github.event.inputs.force_push }}" = "true" ]; then
+          echo "Force pushing to public repository..."
+          git push public --mirror --force
+        else
+          echo "Pushing to public repository..."
+          git push public --mirror
+        fi
+    
+    - name: Verify mirror success
+      run: |
+        echo "✅ Successfully mirrored to public repository!"
+        echo "📍 Public repository: https://github.com/${{ secrets.PUBLIC_REPO_OWNER }}/${{ secrets.PUBLIC_REPO_NAME }}"
