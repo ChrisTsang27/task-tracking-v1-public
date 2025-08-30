@@ -40,50 +40,34 @@ jobs:
     - name: Debug secrets and setup
       run: |
         echo "Checking secrets availability..."
-        echo "Repository owner: $PUBLIC_REPO_OWNER"
+        echo "Repository owner: ChrisTsang27"
         echo "Private repo: task-tracking-v1-private"
-        echo "Public repo: $PUBLIC_REPO_NAME"
-        if [ -z "$PUBLIC_REPO_TOKEN" ]; then
-          echo "❌ PUBLIC_REPO_TOKEN is not set or empty"
-          echo "Please configure the PUBLIC_REPO_TOKEN secret in your repository settings."
+        echo "Public repo: task-tracking-v1-public"
+        if [ -z "$MIRROR_TOKEN" ]; then
+          echo "❌ MIRROR_TOKEN is not set or empty"
+          echo "Please configure the MIRROR_TOKEN secret in your repository settings."
           exit 1
         else
-          echo "✅ PUBLIC_REPO_TOKEN is set (length: ${#PUBLIC_REPO_TOKEN})"
-        fi
-        if [ -z "$PUBLIC_REPO_OWNER" ]; then
-          echo "❌ PUBLIC_REPO_OWNER is not set or empty"
-          exit 1
-        else
-          echo "✅ PUBLIC_REPO_OWNER is set: $PUBLIC_REPO_OWNER"
-        fi
-        if [ -z "$PUBLIC_REPO_NAME" ]; then
-          echo "❌ PUBLIC_REPO_NAME is not set or empty"
-          exit 1
-        else
-          echo "✅ PUBLIC_REPO_NAME is set: $PUBLIC_REPO_NAME"
+          echo "✅ MIRROR_TOKEN is set (length: ${#MIRROR_TOKEN})"
         fi
         echo "Current branch: $(git branch --show-current)"
-        echo "Repository URL will be: https://github.com/$PUBLIC_REPO_OWNER/$PUBLIC_REPO_NAME.git"
+        echo "Repository URL will be: https://github.com/ChrisTsang27/task-tracking-v1-public.git"
       env:
-        PUBLIC_REPO_TOKEN: ${{ secrets.PUBLIC_REPO_TOKEN }}
-        PUBLIC_REPO_OWNER: ${{ secrets.PUBLIC_REPO_OWNER }}
-        PUBLIC_REPO_NAME: ${{ secrets.PUBLIC_REPO_NAME }}
+        MIRROR_TOKEN: ${{ secrets.MIRROR_TOKEN }}
     
     - name: Mirror to public repository
       env:
-        PUBLIC_REPO_TOKEN: ${{ secrets.PUBLIC_REPO_TOKEN }}
-        PUBLIC_REPO_OWNER: ${{ secrets.PUBLIC_REPO_OWNER }}
-        PUBLIC_REPO_NAME: ${{ secrets.PUBLIC_REPO_NAME }}
+        MIRROR_TOKEN: ${{ secrets.MIRROR_TOKEN }}
       run: |
         # Verify token exists
-        if [ -z "$PUBLIC_REPO_TOKEN" ]; then
-          echo "❌ PUBLIC_REPO_TOKEN is empty or not set"
+        if [ -z "$MIRROR_TOKEN" ]; then
+          echo "❌ MIRROR_TOKEN is empty or not set"
           exit 1
         fi
         
         # Add public repository as remote with token authentication
         echo "Adding remote repository..."
-        git remote add public https://x-access-token:$PUBLIC_REPO_TOKEN@github.com/$PUBLIC_REPO_OWNER/$PUBLIC_REPO_NAME.git
+        git remote add public https://x-access-token:$MIRROR_TOKEN@github.com/ChrisTsang27/task-tracking-v1-public.git
         
         # Get current branch name
         CURRENT_BRANCH=$(git branch --show-current)
@@ -100,12 +84,9 @@ jobs:
         fi
         
         echo "✅ Successfully mirrored to public repository!"
-        echo "📍 Public repository: https://github.com/$PUBLIC_REPO_OWNER/$PUBLIC_REPO_NAME"
+        echo "📍 Public repository: https://github.com/ChrisTsang27/task-tracking-v1-public"
     
     - name: Verify mirror success
-      env:
-        PUBLIC_REPO_OWNER: ${{ secrets.PUBLIC_REPO_OWNER }}
-        PUBLIC_REPO_NAME: ${{ secrets.PUBLIC_REPO_NAME }}
       run: |
-        echo "✅ Successfully mirrored from task-tracking-v1-private to $PUBLIC_REPO_NAME!"
-        echo "📍 Public repository: https://github.com/$PUBLIC_REPO_OWNER/$PUBLIC_REPO_NAME"
+        echo "✅ Successfully mirrored from task-tracking-v1-private to task-tracking-v1-public!"
+        echo "📍 Public repository: https://github.com/ChrisTsang27/task-tracking-v1-public"
