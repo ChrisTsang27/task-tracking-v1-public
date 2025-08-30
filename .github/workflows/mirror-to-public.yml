@@ -37,25 +37,48 @@ jobs:
         git config --global user.name "GitHub Actions"
         git config --global user.email "actions@github.com"
     
+    - name: Debug secrets and setup
+      run: |
+        echo "Checking secrets availability..."
+        echo "PUBLIC_REPO_OWNER: ${{ secrets.PUBLIC_REPO_OWNER }}"
+        echo "PUBLIC_REPO_NAME: ${{ secrets.PUBLIC_REPO_NAME }}"
+        echo "Token length: ${#PUBLIC_REPO_TOKEN}"
+        echo "Current branch: $(git branch --show-current)"
+        echo "Repository URL will be: https://github.com/${{ secrets.PUBLIC_REPO_OWNER }}/${{ secrets.PUBLIC_REPO_NAME }}.git"
+      env:
+        PUBLIC_REPO_TOKEN: ${{ secrets.PUBLIC_REPO_TOKEN }}
+    
     - name: Mirror to public repository
       env:
-        GITHUB_TOKEN: ${{ secrets.PUBLIC_REPO_TOKEN }}
+        PUBLIC_REPO_TOKEN: ${{ secrets.PUBLIC_REPO_TOKEN }}
       run: |
+        # Verify token exists
+        if [ -z "$PUBLIC_REPO_TOKEN" ]; then
+          echo "❌ PUBLIC_REPO_TOKEN is empty or not set"
+          exit 1
+        fi
+        
         # Add public repository as remote with token authentication
-        git remote add public https://x-access-token:${{ secrets.PUBLIC_REPO_TOKEN }}@github.com/${{ secrets.PUBLIC_REPO_OWNER }}/${{ secrets.PUBLIC_REPO_NAME }}.git
+        echo "Adding remote repository..."
+        git remote add public https://x-access-token:$PUBLIC_REPO_TOKEN@github.com/${{ secrets.PUBLIC_REPO_OWNER }}/${{ secrets.PUBLIC_REPO_NAME }}.git
         
         # Get current branch name
         CURRENT_BRANCH=$(git branch --show-current)
         echo "Current branch: $CURRENT_BRANCH"
         
-        # Try to determine the default branch of the public repo
-        # First try main, then master
+        # Push to public repository
         if [ "${{ github.event.inputs.force_push }}" = "true" ]; then
           echo "Force pushing to public repository..."
-          git push public $CURRENT_BRANCH:main --force || git push public $CURRENT_BRANCH:master --force
+          git push public $CURRENT_BRANCH:main --force 2>&1 || {
+            echo "Failed to push to main, trying master..."
+            git push public $CURRENT_BRANCH:master --force 2>&1
+          }
         else
           echo "Pushing to public repository..."
-          git push public $CURRENT_BRANCH:main || git push public $CURRENT_BRANCH:master
+          git push public $CURRENT_BRANCH:main 2>&1 || {
+            echo "Failed to push to main, trying master..."
+            git push public $CURRENT_BRANCH:master 2>&1
+          }
         fi
     
     - name: Verify mirror success
