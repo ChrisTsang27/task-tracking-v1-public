@@ -37,20 +37,23 @@ jobs:
         git config --global user.name "GitHub Actions"
         git config --global user.email "actions@github.com"
     
-    - name: Add public repository as remote
-      run: |
-        git remote add public https://${{ secrets.PUBLIC_REPO_TOKEN }}@github.com/${{ secrets.PUBLIC_REPO_OWNER }}/${{ secrets.PUBLIC_REPO_NAME }}.git
-    
     - name: Mirror to public repository
+      env:
+        GITHUB_TOKEN: ${{ secrets.PUBLIC_REPO_TOKEN }}
       run: |
+        # Configure git with token authentication
+        git config --global url."https://x-access-token:${GITHUB_TOKEN}@github.com/".insteadOf "https://github.com/"
+        
+        # Add public repository as remote
+        git remote add public https://github.com/${{ secrets.PUBLIC_REPO_OWNER }}/${{ secrets.PUBLIC_REPO_NAME }}.git
+        
+        # Push to public repository
         if [ "${{ github.event.inputs.force_push }}" = "true" ]; then
           echo "Force pushing to public repository..."
-          git push public --all --force
-          git push public --tags --force
+          git push public HEAD:master --force
         else
           echo "Pushing to public repository..."
-          git push public --all
-          git push public --tags
+          git push public HEAD:master
         fi
     
     - name: Verify mirror success
