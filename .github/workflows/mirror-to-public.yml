@@ -25,33 +25,39 @@ jobs:
   mirror:
     runs-on: ubuntu-latest
     
+    # CRITICAL: Add explicit permissions
+    permissions:
+      contents: read
+      actions: read
+    
     steps:
     - name: Checkout private repository
       uses: actions/checkout@v4
       with:
         fetch-depth: 0  # Fetch full history for complete mirror
-        token: ${{ secrets.GITHUB_TOKEN }}
+        # CRITICAL: Use MIRROR_TOKEN instead of GITHUB_TOKEN
+        token: ${{ secrets.MIRROR_TOKEN }}
+        persist-credentials: false  # Prevent credential conflicts
     
     - name: Setup Git configuration
       run: |
         git config --global user.name "GitHub Actions"
         git config --global user.email "actions@github.com"
     
-    - name: Debug secrets and setup
+    - name: Verify MIRROR_TOKEN
       run: |
-        echo "Checking secrets availability..."
-        echo "Repository owner: ChrisTsang27"
-        echo "Private repo: task-tracking-v1-private"
-        echo "Public repo: task-tracking-v1-public"
         if [ -z "$MIRROR_TOKEN" ]; then
-          echo "❌ MIRROR_TOKEN is not set or empty"
-          echo "Please configure the MIRROR_TOKEN secret in your repository settings."
+          echo "❌ MIRROR_TOKEN is not set"
           exit 1
-        else
-          echo "✅ MIRROR_TOKEN is set (length: ${#MIRROR_TOKEN})"
         fi
-        echo "Current branch: $(git branch --show-current)"
-        echo "Repository URL will be: https://github.com/ChrisTsang27/task-tracking-v1-public.git"
+        echo "✅ MIRROR_TOKEN is configured"
+        
+        # Test token access to public repository
+        curl -H "Authorization: token $MIRROR_TOKEN" \
+             -H "Accept: application/vnd.github.v3+json" \
+             https://api.github.com/repos/ChrisTsang27/task-tracking-v1-public \
+             --fail --silent --show-error
+        echo "✅ Token has access to public repository"
       env:
         MIRROR_TOKEN: ${{ secrets.MIRROR_TOKEN }}
     
@@ -59,28 +65,23 @@ jobs:
       env:
         MIRROR_TOKEN: ${{ secrets.MIRROR_TOKEN }}
       run: |
-        # Verify token exists
-        if [ -z "$MIRROR_TOKEN" ]; then
-          echo "❌ MIRROR_TOKEN is empty or not set"
-          exit 1
-        fi
+        # Clear any existing Git credentials
+        git config --unset-all credential.helper || true
         
-        # Add public repository as remote with token authentication
-        echo "Adding remote repository..."
+        # Add public repository with token authentication
         git remote add public https://x-access-token:$MIRROR_TOKEN@github.com/ChrisTsang27/task-tracking-v1-public.git
         
-        # Get current branch name
+        # Get current branch
         CURRENT_BRANCH=$(git branch --show-current)
-        echo "Current branch: $CURRENT_BRANCH"
+        echo "Mirroring branch: $CURRENT_BRANCH"
         
-        # Initialize the public repository with the current branch
-        echo "Initializing public repository..."
+        # Push to public repository
         if [ "${{ github.event.inputs.force_push }}" = "true" ]; then
-          echo "Force pushing to initialize public repository..."
-          git push public $CURRENT_BRANCH:$CURRENT_BRANCH --force --set-upstream
+          echo "Force pushing..."
+          git push public $CURRENT_BRANCH:$CURRENT_BRANCH --force
         else
-          echo "Pushing to initialize public repository..."
-          git push public $CURRENT_BRANCH:$CURRENT_BRANCH --set-upstream
+          echo "Normal pushing..."
+          git push public $CURRENT_BRANCH:$CURRENT_BRANCH
         fi
         
         echo "✅ Successfully mirrored to public repository!"
