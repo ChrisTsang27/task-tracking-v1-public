@@ -62,14 +62,16 @@ export default function Home() {
 
         {/* CTA */}
         <div className="mt-12 flex flex-col sm:flex-row gap-4 justify-center">
-          <Link href="/dashboard">
+          <Link href="/auth/signup">
             <Button variant="primary" size="lg" className="min-w-[200px]">
-              Go to Dashboard
+              Get Started Free
             </Button>
           </Link>
-          <Button variant="secondary" size="lg" className="min-w-[200px]">
-            Learn More
-          </Button>
+          <Link href="/auth/login">
+            <Button variant="secondary" size="lg" className="min-w-[200px]">
+              Sign In
+            </Button>
+          </Link>
         </div>
 
         {/* Additional Info */}

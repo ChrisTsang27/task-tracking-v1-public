@@ -3,13 +3,17 @@
 import React from 'react';
 import { Layout, Card, CardHeader, CardTitle, CardContent, Button } from '@/components';
 import { DashboardStats } from '@/types';
+import { useAuthContext, withAuth } from '@/lib/auth-context';
 
 const DashboardPage: React.FC = () => {
-  // Mock user data
-  const user = {
-    name: 'John Doe',
-    email: 'john.doe@example.com',
-    role: 'admin' as const,
+  const { user, signOut } = useAuthContext();
+  
+  const handleSignOut = async () => {
+    try {
+      await signOut();
+    } catch (error) {
+      console.error('Sign out error:', error);
+    }
   };
 
   // Mock dashboard stats
@@ -83,12 +87,20 @@ const DashboardPage: React.FC = () => {
         <div className="flex items-center justify-between">
           <div>
             <h1 className="text-3xl font-bold text-white mb-2">
-              Welcome back, {user.name}! 👋
+              Welcome back, {user?.user_metadata?.firstName || user?.email?.split('@')[0] || 'User'}! 👋
             </h1>
             <p className="text-white/70">
               Here's what's happening with your projects today.
             </p>
           </div>
+          <Button
+            onClick={handleSignOut}
+            variant="outline"
+            size="sm"
+            className="text-white border-white/20 hover:bg-white/10"
+          >
+            Sign Out
+          </Button>
           <Button variant="primary" size="lg">
             Create New Task
           </Button>
@@ -237,4 +249,4 @@ const DashboardPage: React.FC = () => {
   );
 };
 
-export default DashboardPage;
+export default withAuth(DashboardPage);
