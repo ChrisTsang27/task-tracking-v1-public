@@ -66,20 +66,18 @@ jobs:
         CURRENT_BRANCH=$(git branch --show-current)
         echo "Current branch: $CURRENT_BRANCH"
         
-        # Push to public repository
+        # Initialize the public repository with the current branch
+        echo "Initializing public repository..."
         if [ "${{ github.event.inputs.force_push }}" = "true" ]; then
-          echo "Force pushing to public repository..."
-          git push public $CURRENT_BRANCH:main --force 2>&1 || {
-            echo "Failed to push to main, trying master..."
-            git push public $CURRENT_BRANCH:master --force 2>&1
-          }
+          echo "Force pushing to initialize public repository..."
+          git push public $CURRENT_BRANCH:main --force --set-upstream
         else
-          echo "Pushing to public repository..."
-          git push public $CURRENT_BRANCH:main 2>&1 || {
-            echo "Failed to push to main, trying master..."
-            git push public $CURRENT_BRANCH:master 2>&1
-          }
+          echo "Pushing to initialize public repository..."
+          git push public $CURRENT_BRANCH:main --set-upstream
         fi
+        
+        echo "✅ Successfully mirrored to public repository!"
+        echo "📍 Public repository: https://github.com/${{ secrets.PUBLIC_REPO_OWNER }}/${{ secrets.PUBLIC_REPO_NAME }}"
     
     - name: Verify mirror success
       run: |
