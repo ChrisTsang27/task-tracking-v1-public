@@ -41,7 +41,8 @@ jobs:
       run: |
         echo "Checking secrets availability..."
         echo "Repository owner: ChrisTsang27"
-        echo "Repository name: task-tracking-v1-public"
+        echo "Private repo: task-tracking-v1-private"
+        echo "Public repo: task-tracking-v1-public"
         if [ -z "$MIRROR_TOKEN" ]; then
           echo "❌ MIRROR_TOKEN is not set or empty"
           echo "Please configure the MIRROR_TOKEN secret in your repository settings."
@@ -87,5 +88,5 @@ jobs:
     
     - name: Verify mirror success
       run: |
-        echo "✅ Successfully mirrored to public repository!"
+        echo "✅ Successfully mirrored from task-tracking-v1-private to task-tracking-v1-public!"
         echo "📍 Public repository: https://github.com/ChrisTsang27/task-tracking-v1-public"
