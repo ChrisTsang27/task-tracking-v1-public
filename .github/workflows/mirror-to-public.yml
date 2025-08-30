@@ -42,31 +42,31 @@ jobs:
         echo "Checking secrets availability..."
         echo "Repository owner: ChrisTsang27"
         echo "Repository name: task-tracking-v1-public"
-        if [ -z "$PERSONAL_ACCESS_TOKEN" ]; then
-          echo "❌ PERSONAL_ACCESS_TOKEN is not set or empty"
-          echo "Please configure the PERSONAL_ACCESS_TOKEN secret in your repository settings."
+        if [ -z "$PUBLIC_REPO_TOKEN" ]; then
+          echo "❌ PUBLIC_REPO_TOKEN is not set or empty"
+          echo "Please configure the PUBLIC_REPO_TOKEN secret in your repository settings."
           exit 1
         else
-          echo "✅ PERSONAL_ACCESS_TOKEN is set (length: ${#PERSONAL_ACCESS_TOKEN})"
+          echo "✅ PUBLIC_REPO_TOKEN is set (length: ${#PUBLIC_REPO_TOKEN})"
         fi
         echo "Current branch: $(git branch --show-current)"
         echo "Repository URL will be: https://github.com/ChrisTsang27/task-tracking-v1-public.git"
       env:
-        PERSONAL_ACCESS_TOKEN: ${{ secrets.PERSONAL_ACCESS_TOKEN }}
+        PUBLIC_REPO_TOKEN: ${{ secrets.PUBLIC_REPO_TOKEN }}
     
     - name: Mirror to public repository
       env:
-        PERSONAL_ACCESS_TOKEN: ${{ secrets.PERSONAL_ACCESS_TOKEN }}
+        PUBLIC_REPO_TOKEN: ${{ secrets.PUBLIC_REPO_TOKEN }}
       run: |
         # Verify token exists
-        if [ -z "$PERSONAL_ACCESS_TOKEN" ]; then
-          echo "❌ PERSONAL_ACCESS_TOKEN is empty or not set"
+        if [ -z "$PUBLIC_REPO_TOKEN" ]; then
+          echo "❌ PUBLIC_REPO_TOKEN is empty or not set"
           exit 1
         fi
         
         # Add public repository as remote with token authentication
         echo "Adding remote repository..."
-        git remote add public https://x-access-token:$PERSONAL_ACCESS_TOKEN@github.com/ChrisTsang27/task-tracking-v1-public.git
+        git remote add public https://x-access-token:$PUBLIC_REPO_TOKEN@github.com/ChrisTsang27/task-tracking-v1-public.git
         
         # Get current branch name
         CURRENT_BRANCH=$(git branch --show-current)
