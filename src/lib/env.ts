@@ -96,9 +96,9 @@ export function validateEnv(): { isValid: boolean; errors: string[] } {
 export const env = {
   // Supabase
   supabase: {
-    url: getEnvVar('NEXT_PUBLIC_SUPABASE_URL'),
-    anonKey: getEnvVar('NEXT_PUBLIC_SUPABASE_ANON_KEY'),
-    serviceRoleKey: getEnvVar('SUPABASE_SERVICE_ROLE_KEY')
+    url: getEnvVar('NEXT_PUBLIC_SUPABASE_URL', 'https://placeholder.supabase.co'),
+    anonKey: getEnvVar('NEXT_PUBLIC_SUPABASE_ANON_KEY', 'placeholder-anon-key'),
+    serviceRoleKey: getEnvVar('SUPABASE_SERVICE_ROLE_KEY', 'placeholder-service-role-key')
   },
   
   // App
