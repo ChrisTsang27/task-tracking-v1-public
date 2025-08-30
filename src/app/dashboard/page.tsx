@@ -4,6 +4,8 @@ import React from 'react';
 import { Layout, Card, CardHeader, CardTitle, CardContent, Button } from '@/components';
 import { DashboardStats } from '@/types';
 import { useAuthContext, withAuth } from '@/lib/auth-context';
+import Link from 'next/link';
+import { ArrowRight, Plus, TrendingUp } from 'lucide-react';
 
 const DashboardPage: React.FC = () => {
   const { user, signOut } = useAuthContext();
@@ -93,17 +95,22 @@ const DashboardPage: React.FC = () => {
               Here's what's happening with your projects today.
             </p>
           </div>
-          <Button
-            onClick={handleSignOut}
-            variant="outline"
-            size="sm"
-            className="text-white border-white/20 hover:bg-white/10"
-          >
-            Sign Out
-          </Button>
-          <Button variant="primary" size="lg">
-            Create New Task
-          </Button>
+          <div className="flex items-center gap-3">
+            <Link href="/dashboard/tasks">
+              <Button variant="primary" size="lg">
+                <Plus className="h-4 w-4 mr-2" />
+                Create New Task
+              </Button>
+            </Link>
+            <Button
+              onClick={handleSignOut}
+              variant="outline"
+              size="sm"
+              className="text-white border-white/20 hover:bg-white/10"
+            >
+              Sign Out
+            </Button>
+          </div>
         </div>
 
         {/* Stats Grid */}
@@ -127,6 +134,57 @@ const DashboardPage: React.FC = () => {
               </CardContent>
             </Card>
           ))}
+        </div>
+
+        {/* Quick Access */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+          <Link href="/dashboard/tasks">
+            <Card variant="elevated" hover className="group cursor-pointer">
+              <CardContent className="p-6">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <h3 className="text-lg font-semibold text-white mb-2">Task Management</h3>
+                    <p className="text-white/70 text-sm">Manage your tasks with Kanban board</p>
+                  </div>
+                  <div className="text-white/70 group-hover:text-white group-hover:translate-x-1 transition-all">
+                    <ArrowRight className="h-5 w-5" />
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </Link>
+          
+          <Link href="/dashboard/announcements">
+            <Card variant="elevated" hover className="group cursor-pointer">
+              <CardContent className="p-6">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <h3 className="text-lg font-semibold text-white mb-2">Announcements</h3>
+                    <p className="text-white/70 text-sm">View and manage announcements</p>
+                  </div>
+                  <div className="text-white/70 group-hover:text-white group-hover:translate-x-1 transition-all">
+                    <ArrowRight className="h-5 w-5" />
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </Link>
+          
+          <Link href="/dashboard/email">
+            <Card variant="elevated" hover className="group cursor-pointer">
+              <CardContent className="p-6">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <h3 className="text-lg font-semibold text-white mb-2">Email Composer</h3>
+                    <p className="text-white/70 text-sm">Send emails with drag & drop</p>
+                  </div>
+                  <div className="text-white/70 group-hover:text-white group-hover:translate-x-1 transition-all">
+                    <ArrowRight className="h-5 w-5" />
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </Link>
         </div>
 
         {/* Main Content Grid */}
