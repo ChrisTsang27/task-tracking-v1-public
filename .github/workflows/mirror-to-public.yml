@@ -41,19 +41,21 @@ jobs:
       env:
         GITHUB_TOKEN: ${{ secrets.PUBLIC_REPO_TOKEN }}
       run: |
-        # Configure git with token authentication
-        git config --global url."https://x-access-token:${GITHUB_TOKEN}@github.com/".insteadOf "https://github.com/"
+        # Add public repository as remote with token authentication
+        git remote add public https://x-access-token:${{ secrets.PUBLIC_REPO_TOKEN }}@github.com/${{ secrets.PUBLIC_REPO_OWNER }}/${{ secrets.PUBLIC_REPO_NAME }}.git
         
-        # Add public repository as remote
-        git remote add public https://github.com/${{ secrets.PUBLIC_REPO_OWNER }}/${{ secrets.PUBLIC_REPO_NAME }}.git
+        # Get current branch name
+        CURRENT_BRANCH=$(git branch --show-current)
+        echo "Current branch: $CURRENT_BRANCH"
         
-        # Push to public repository
+        # Try to determine the default branch of the public repo
+        # First try main, then master
         if [ "${{ github.event.inputs.force_push }}" = "true" ]; then
           echo "Force pushing to public repository..."
-          git push public HEAD:master --force
+          git push public $CURRENT_BRANCH:main --force || git push public $CURRENT_BRANCH:master --force
         else
           echo "Pushing to public repository..."
-          git push public HEAD:master
+          git push public $CURRENT_BRANCH:main || git push public $CURRENT_BRANCH:master
         fi
     
     - name: Verify mirror success
